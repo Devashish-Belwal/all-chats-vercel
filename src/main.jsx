@@ -107,6 +107,45 @@ function Sidebar({ thread, navigate, query, setQuery, results }) {
   );
 }
 
+const themeKey = 'all-chats-theme';
+
+function useTheme() {
+  const [choice, setChoice] = useState(() => {
+    try {
+      const saved = localStorage.getItem(themeKey);
+      return saved === 'light' || saved === 'dark' ? saved : null;
+    } catch { return null; }
+  });
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const theme = choice ?? (systemDark ? 'dark' : 'light');
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => setSystemDark(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101b1c' : '#152728');
+  }, [theme]);
+  function toggle() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setChoice(next);
+    try { localStorage.setItem(themeKey, next); } catch { /* Theme remains usable without storage. */ }
+  }
+  return [theme, toggle];
+}
+
+function ThemeToggle() {
+  const [theme, toggleTheme] = useTheme();
+  return (
+    <button type="button" className="theme-toggle" aria-pressed={theme === 'dark'} onClick={toggleTheme}>
+      <span aria-hidden="true">{theme === 'dark' ? '☾' : '☼'}</span> Dark mode
+    </button>
+  );
+}
+
 function App() {
   const [{ thread, message }, setLocation] = useState(locationState);
   const [query, setQuery] = useState('');
@@ -138,7 +177,10 @@ function App() {
       <Sidebar thread={thread} navigate={() => setMenu(false)} query={query} setQuery={setQuery} results={results} />
       <main>
         <header className="hero">
-          <p className="section-name">DELLIVERY NDR RESCUE <span> / </span> {thread === archive[0] ? 'MAIN CHAT' : 'SIDE CHAT'}</p>
+          <div className="hero-top">
+            <p className="section-name">DELLIVERY NDR RESCUE <span> / </span> {thread === archive[0] ? 'MAIN CHAT' : 'SIDE CHAT'}</p>
+            <ThemeToggle />
+          </div>
           <h1>{thread.title}</h1>
           <div className="hero-meta">
             <span>{thread.messages.length} messages · Times in IST</span>
