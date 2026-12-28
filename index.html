@@ -4,6 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#152728">
+    <script>
+      // Apply the saved or system theme before the first paint.
+      (function () {
+        var theme;
+        try { theme = localStorage.getItem('all-chats-theme'); } catch (_) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#101b1c' : '#152728');
+      })();
+    </script>
     <title>India AI Open · Conversation archive</title>
   </head>
   <body>
